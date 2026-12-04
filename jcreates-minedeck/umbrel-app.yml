@@ -1,7 +1,7 @@
 manifestVersion: 1
 id: jcreates-minedeck
 name: MineDeck
-version: "0.1.1"
+version: "0.1.2"
 tagline: One dark dashboard for your Minecraft server
 category: developer
 description: >-
