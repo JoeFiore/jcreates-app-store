@@ -161,6 +161,7 @@ function lineEl(entry) {
 }
 function appendLine(entry, pane) {
   const target = pane || $("console-pane");
+  if (target.id === "console-pane" && /RCON (Client|Listener)/.test(entry.line || "")) return;
   target.appendChild(lineEl(entry));
   while (target.childElementCount > 2500) target.removeChild(target.firstChild);
   target.scrollTop = target.scrollHeight;

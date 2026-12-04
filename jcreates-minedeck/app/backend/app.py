@@ -20,6 +20,7 @@ from fastapi.responses import (FileResponse, JSONResponse,
 from fastapi.staticfiles import StaticFiles
 
 from . import state
+from .ping import ping
 from .manager import (Tasks, backup_list, classify, create_backup,
                       delete_backup, dir_size, import_zip, process, prune_backups,
                       restore_backup, run_rcon_safe, tasks, tailer,
@@ -94,14 +95,15 @@ def status_snapshot() -> dict:
     stats = process.stats()
     players = {"count": None, "list": [], "max": None}
     if process.is_running():
-        out = run_rcon_safe("list")
-        m = None
-        import re
-        m = re.search(r"There are (\d+) of a max of (\d+) players online: ?(.*)",
-                      out)
-        if m:
-            names = [s for s in m.group(3).split(", ") if s and s != "..."]
-            players = {"count": int(m.group(1)), "max": int(m.group(2)),
+        # Silent Server List Ping: RCON "list" made the server log an
+        # "RCON Client started/shutting down" pair on every status poll,
+        # which flooded the console. A ping logs nothing.
+        d = ping()
+        if d:
+            pl = d.get("players") or {}
+            names = [e.get("name") for e in (pl.get("sample") or [])
+                     if e.get("name")]
+            players = {"count": pl.get("online"), "max": pl.get("max"),
                        "list": names}
     return {
         "running": process.is_running(),
