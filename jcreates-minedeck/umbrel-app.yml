@@ -18,7 +18,7 @@ developer: JoeFiore
 website: https://github.com/JoeFiore
 repo: https://github.com/JoeFiore/jcreates-app-store
 support: https://github.com/JoeFiore/jcreates-app-store/issues
-icon: https://raw.githubusercontent.com/JoeFiore/jcreates-app-store/main/minedeck/icon.svg
+icon: https://raw.githubusercontent.com/JoeFiore/jcreates-app-store/main/jcreates-minedeck/icon.svg
 dependencies: []
 port: 8000
 gallery: []

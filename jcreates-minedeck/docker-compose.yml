@@ -17,7 +17,7 @@ services:
     # public repo lets Docker's BuildKit fetch the Dockerfile and source
     # itself at install time, and avoids needing a published image.
     build:
-      context: https://github.com/JoeFiore/jcreates-app-store.git#main:minedeck
+      context: https://github.com/JoeFiore/jcreates-app-store.git#main:jcreates-minedeck
       dockerfile: Dockerfile
     restart: unless-stopped
     ports:
