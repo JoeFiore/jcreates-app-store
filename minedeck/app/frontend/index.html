@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MineDeck</title>
+<link rel="icon" href="/icon.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="login" class="login hidden">
+  <form id="login-form">
+    <div class="logo">Mine<span>Deck</span></div>
+    <p class="login-hint">Enter your dashboard password</p>
+    <input type="password" id="login-pass" placeholder="Password"
+           autocomplete="current-password" required>
+    <button type="submit">Sign in</button>
+    <div id="login-err" class="login-err"></div>
+  </form>
+</div>
+
+<div id="app" class="app hidden">
+  <header>
+    <div class="brand">Mine<span>Deck</span></div>
+    <div id="status-pill" class="pill pill-down">down</div>
+    <div id="task-bar" class="task-bar hidden">
+      <div class="task-label" id="task-label"></div>
+      <div class="task-track"><div class="task-fill" id="task-fill"></div></div>
+    </div>
+    <div class="spacer"></div>
+  </header>
+
+  <nav id="nav">
+    <button data-tab="overview" class="active">Overview</button>
+    <button data-tab="console">Console</button>
+    <button data-tab="logs">Logs</button>
+    <button data-tab="players">Players</button>
+    <button data-tab="backups">Backups</button>
+    <button data-tab="files">Files</button>
+    <button data-tab="control">Control</button>
+  </nav>
+
+  <main>
+    <section id="tab-overview" class="tab active">
+      <div id="crash-banner" class="banner banner-red hidden">
+        <span>The server looks crashed. Check Logs, then upload them.</span>
+        <button id="crash-upload">Upload to mclo.gs</button>
+        <button class="ghost" id="crash-dismiss">Dismiss</button>
+      </div>
+      <div id="eula-banner" class="banner banner-amber hidden">
+        <span>Minecraft's EULA needs accepting before the server can start.</span>
+        <button id="eula-accept">Accept EULA</button>
+      </div>
+      <div id="nojar-banner" class="banner banner-amber hidden">
+        <span>No server imported yet. Go to Files and import your server zip.</span>
+      </div>
+      <div class="grid">
+        <div class="card"><h3>Server</h3>
+          <div class="big" id="ov-status">-</div>
+          <div class="sub" id="ov-uptime">&nbsp;</div>
+          <div class="sub" id="ov-version">&nbsp;</div>
+        </div>
+        <div class="card"><h3>Players</h3>
+          <div class="big" id="ov-players">-</div>
+          <div class="sub" id="ov-playerlist">&nbsp;</div>
+        </div>
+        <div class="card"><h3>Memory</h3>
+          <div class="big" id="ov-mem">-</div>
+          <div class="sub">server process</div>
+        </div>
+        <div class="card"><h3>CPU</h3>
+          <div class="big" id="ov-cpu">-</div>
+          <div class="sub">server process</div>
+        </div>
+        <div class="card"><h3>Last restart</h3>
+          <div class="big" id="ov-lastrestart">-</div>
+          <div class="sub" id="ov-laststop">&nbsp;</div>
+        </div>
+        <div class="card"><h3>Backups</h3>
+          <div class="big" id="ov-backups">-</div>
+          <div class="sub" id="ov-backupinfo">none yet</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-console" class="tab">
+      <div class="pane-wrap">
+        <div id="console-pane" class="log-pane"></div>
+        <div class="console-input">
+          <input id="console-cmd" placeholder="Type a command (list, say hi, save-all...)"
+                 autocomplete="off" spellcheck="false">
+          <button id="console-send">Send</button>
+        </div>
+        <div class="quick-row">
+          <button class="ghost" data-cmd="list">list</button>
+          <button class="ghost" data-cmd="save-all flush">save-all</button>
+          <button class="ghost" data-cmd="whitelist list">whitelist</button>
+          <button class="ghost" data-cmd="time set day">day</button>
+          <button class="ghost" data-cmd="weather clear">clear sky</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-logs" class="tab">
+      <div class="pane-wrap">
+        <div class="pane-actions">
+          <button id="logs-reload">Reload history</button>
+          <button id="logs-mclogs">Upload to mclo.gs</button>
+          <span id="logs-note" class="sub"></span>
+        </div>
+        <div id="logs-pane" class="log-pane"></div>
+      </div>
+    </section>
+
+    <section id="tab-players" class="tab">
+      <div class="grid two">
+        <div class="card"><h3>Online</h3><div id="pl-online" class="empty">none right now</div></div>
+        <div class="card"><h3>Ops</h3><div id="pl-ops" class="empty">none</div></div>
+        <div class="card"><h3>Whitelist</h3><div id="pl-whitelist" class="empty">none</div>
+          <div class="row"><input id="wl-add" placeholder="player name"><button id="wl-add-btn">Add</button><button id="wl-off-btn" class="ghost">Toggle whitelist off</button></div>
+        </div>
+        <div class="card"><h3>Banned</h3><div id="pl-banned" class="empty">none</div></div>
+      </div>
+    </section>
+
+    <section id="tab-backups" class="tab">
+      <div class="pane-actions">
+        <button id="bk-create" class="primary">Make backup now</button>
+        <span class="sub">Auto backup runs daily at the hour set in Control. Retention keeps the newest backups only.</span>
+      </div>
+      <div id="bk-list" class="list"></div>
+    </section>
+
+    <section id="tab-files" class="tab">
+      <div class="grid two">
+        <div class="card wide">
+          <h3>Import server zip</h3>
+          <p class="sub">Upload a zip of the whole server (server.jar, mods/, config/, world/). Everything currently in the server folder moves to the 30-day recycle bin first.</p>
+          <div class="row"><input type="file" id="import-file" accept=".zip">
+          <button id="import-btn" class="primary">Import</button></div>
+        </div>
+        <div class="card wide">
+          <h3>File manager</h3>
+          <div class="row"><span id="fm-path" class="crumb">/</span>
+            <button id="fm-up" class="ghost">Up</button>
+            <button id="fm-mkdir" class="ghost">New folder</button>
+            <label class="ghost filelabel">Upload<input type="file" id="fm-upload" multiple hidden></label>
+          </div>
+          <div id="fm-list" class="list"></div>
+        </div>
+        <div class="card wide">
+          <h3>Recycle bin <span class="sub">(kept 30 days)</span></h3>
+          <div id="trash-list" class="list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-control" class="tab">
+      <div class="grid two">
+        <div class="card"><h3>Server control</h3>
+          <div class="row">
+            <button id="ctl-start" class="primary">Start</button>
+            <button id="ctl-stop" class="danger">Stop</button>
+            <button id="ctl-restart" class="warn">Restart</button>
+          </div>
+          <p class="sub" id="ctl-last">&nbsp;</p>
+        </div>
+        <div class="card"><h3>Settings</h3>
+          <label class="fld">Auto backup <input type="checkbox" id="st-bken"></label>
+          <label class="fld">Backup hour (0-23) <input type="number" id="st-bkhour" min="0" max="23"></label>
+          <label class="fld">Backups kept <input type="number" id="st-retention" min="1" max="60"></label>
+          <label class="fld">Recycle bin days <input type="number" id="st-trash" min="1" max="365"></label>
+          <label class="fld">Sounds <input type="checkbox" id="st-sounds"></label>
+          <button id="st-save" class="primary">Save settings</button>
+        </div>
+        <div class="card wide"><h3>About</h3>
+          <p class="sub">MineDeck v0.1.0. Runs the server itself in one container; the password lives at ~/umbrel/app-data/minedeck/dashboard-password.txt on the Umbrel.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toasts"></div>
+<script src="app.js"></script>
+</body>
+</html>

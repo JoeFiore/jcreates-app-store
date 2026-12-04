@@ -1,0 +1,27 @@
+manifestVersion: 1
+id: minedeck
+name: MineDeck
+version: "0.1.0"
+tagline: One dark dashboard for your Minecraft server
+category: developer
+description: >-
+  MineDeck runs your Minecraft Java server itself and gives it a dark,
+  responsive dashboard: live color-coded console with RCON commands, full
+  latest.log history with a live tail and one-click mclo.gs uploads, player
+  moderation, automatic daily backups with editable retention, a 30-day
+  recycle bin behind every delete and restore, and a one-zip server
+  importer. Every file operation shows a progress bar with sound feedback.
+  The server runs inside this app (Java 25) and all files live on the
+  app's data volume, so worlds, mods and backups survive updates. Players
+  join on port 25565.
+developer: JoeFiore
+website: https://github.com/JoeFiore
+repo: https://github.com/JoeFiore/jcreates-app-store
+support: https://github.com/JoeFiore/jcreates-app-store/issues
+icon: https://raw.githubusercontent.com/JoeFiore/jcreates-app-store/main/minedeck/icon.svg
+dependencies: []
+port: 8000
+gallery: []
+path: ""
+submitter: JoeFiore
+releaseNotes: "First MineDeck build: runs the server itself in one container, color-coded console, latest.log seeding plus live tail, mclo.gs uploads with crash offers, daily backups, 30-day recycle bin, zip import with progress."

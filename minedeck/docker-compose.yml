@@ -1,0 +1,40 @@
+services:
+  # Umbrel's gateway service: Umbrel reads APP_HOST/APP_PORT from here
+  # and routes the app's Open button to the dashboard. It is removed
+  # from the runtime compose by Umbrel itself (never a sidecar).
+  # PROXY_AUTH_ADD is false because the dashboard has its own login.
+  app_proxy:
+    environment:
+      APP_HOST: minedeck_minedeck_1
+      APP_PORT: 8000
+      PROXY_AUTH_ADD: "false"
+
+  minedeck:
+    # Same mechanism as jcreates-mc-dashboard: Umbrel only copies a
+    # whitelist of files (docker-compose.yml, umbrel-app.yml, exports.sh,
+    # hooks) from the app store repo into the app folder, so a Dockerfile
+    # and the app source never reach the box. Pointing the build at the
+    # public repo lets Docker's BuildKit fetch the Dockerfile and source
+    # itself at install time, and avoids needing a published image.
+    build:
+      context: https://github.com/JoeFiore/jcreates-app-store.git#main:minedeck
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    ports:
+      # The dashboard itself is NOT published here on purpose: Umbrel
+      # reaches it through app_proxy above. Minecraft joins on
+      # <umbrel>:25565 (LAN, or the Tailscale address away from home).
+      # Geyser Bedrock rides 19132 (TCP signaling + UDP gameplay), kept
+      # from the previous dashboard so Bedrock players keep working.
+      - "25565:25565"
+      - "19132:19132/tcp"
+      - "19132:19132/udp"
+    volumes:
+      - "${APP_DATA_DIR}:/data"
+    environment:
+      SERVER_DIR: /data/server
+      DATA_ROOT: /data
+      JAR_FILE: server.jar
+      JAVA_ARGS: -Xmx6G -Xms1G
+      DASHBOARD_PASSWORD: ${DASHBOARD_PASSWORD:-changeme}
+      PORT: 8000
