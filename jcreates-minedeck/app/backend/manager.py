@@ -26,6 +26,16 @@ RCON_PORT = 25575
 
 _CHAT_RE = re.compile(r"<[^<>\n]{1,32}>")
 
+# Lines that mean a REAL server crash. Everyday ERROR/Exception log
+# lines stay red in the log pane but never set the crash banner.
+_CRASH_RE = re.compile(
+    r"Failed to start the minecraft server"
+    r"|Encountered an unexpected exception"
+    r"|Fatal errors were encountered"
+    r"|crash report saved"
+    r"|Uncaught exception in server thread",
+    re.IGNORECASE)
+
 
 def classify(line: str) -> str:
     if "WARN" in line:
@@ -211,8 +221,13 @@ class LogTailer:
                             self.pos = f.tell()
                         for ln in new.splitlines():
                             cls = classify(ln)
-                            if cls == "error":
+                            if _CRASH_RE.search(ln):
                                 self.mark_crash(ln)
+                            if "Done (" in ln:
+                                # server finished booting clean: any stale
+                                # crash flag from a previous run clears here
+                                self.crashed = False
+                                self.crash_detail = ""
                             if "Starting minecraft server version" in ln:
                                 self.note_version(ln)
                             self.broadcast({"line": ln, "cls": cls,

@@ -10,6 +10,7 @@ const state = {
   activeTask: null,
   lastRunning: false,
   crashOffered: false,
+  lastCrashed: false,
 };
 
 /* ---------------------------------------------------------------- sounds */
@@ -144,8 +145,11 @@ function applyStatus(s) {
   $("ov-laststop").textContent = s.last_stop ? ("last stop " + fmtAgo(s.last_stop.at)) : "";
   $("eula-banner").classList.toggle("hidden", !s.needs_eula);
   $("nojar-banner").classList.toggle("hidden", !!s.jar_found);
+  const freshCrash = !!s.crashed && !state.lastCrashed;
+  state.lastCrashed = !!s.crashed;
+  if (freshCrash) state.crashOffered = false;
   $("crash-banner").classList.toggle("hidden", !s.crashed || state.crashOffered === true);
-  if (s.crashed && !state.crashOffered) { beep("fail"); toast("Looks like a crash - check Logs", true); }
+  if (freshCrash) { beep("fail"); toast("Looks like a crash - check Logs", true); }
 }
 
 /* ---------------------------------------------------------------- console */
