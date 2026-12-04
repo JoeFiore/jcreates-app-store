@@ -192,9 +192,60 @@ function sendCmd(cmd) {
   beep("done");
 }
 $("console-send").addEventListener("click", () => { sendCmd($("console-cmd").value.trim()); $("console-cmd").value = ""; });
+/* ------------------------------------------------- command autocomplete */
+const MC_COMMANDS = ["advancement","ban","ban-ip","banlist","bossbar","clear","clone","damage","data","datapack","debug","defaultgamemode","deop","difficulty","effect","enchant","execute","experience","fill","fillbiome","forceload","function","gamemode","gamerule","give","help","item","kick","kill","list","locate","loot","me","msg","op","particle","place","playsound","recipe","reload","ride","rotate","save-all","save-off","save-on","say","schedule","scoreboard","seed","setblock","setidletimeout","setworldspawn","spectate","spreadplayers","stop","stopsound","summon","tag","team","teammsg","teleport","tellraw","tick","time","title","tp","transfer","trigger","whitelist","worldborder","xp"];
+const MC_ARGS = {
+  gamemode: ["creative","survival","adventure","spectator"],
+  difficulty: ["peaceful","easy","normal","hard"],
+  weather: ["clear","rain","thunder"],
+  gamerule: ["keepInventory","doDaylightCycle","doMobSpawning","mobGriefing","doFireTick","announceAdvancements","commandBlockOutput","doWeatherCycle","pvp","randomTickSpeed","showCoordinates","spectatorsGenerateChunks"],
+  whitelist: ["add","remove","list","on","off"],
+  banlist: ["players","ips"],
+  time: ["set","add","query"],
+  effect: ["give","clear"],
+  schedule: ["function","clear"],
+};
+const PLAYER_CMDS = ["kick","op","deop","ban","ban-ip","pardon","pardon-ip","tp","teleport","give","effect","summon","msg","w"];
+function playerNames() {
+  const s = state.status || {};
+  return (s.players && s.players.list) || [];
+}
+let tabCtx = { head: null, matches: [], idx: 0, last: "" };
+function tabComplete(input) {
+  let text = input.value, head, tok;
+  if (tabCtx.last && text === tabCtx.head + tabCtx.last + " ") {
+    head = tabCtx.head; tok = "";            // same token, cycle the list
+  } else {
+    const mTok = text.match(/(\S*)$/);
+    tok = mTok[1];
+    head = text.slice(0, text.length - tok.length);
+    const parts = head.trim().split(/\s+/).filter(Boolean);
+    let cands;
+    if (!parts.length) cands = MC_COMMANDS;
+    else {
+      const first = parts[0].toLowerCase();
+      if (MC_ARGS[first] && parts.length < 2) cands = MC_ARGS[first];
+      else if (first === "whitelist" && parts.length >= 2) cands = playerNames();
+      else if (PLAYER_CMDS.includes(first)) cands = playerNames();
+      else cands = MC_COMMANDS;
+    }
+    const key = tok.toLowerCase();
+    tabCtx.head = head;
+    tabCtx.matches = cands.filter(c => c.toLowerCase().startsWith(key) && c.toLowerCase() !== key);
+    tabCtx.idx = 0;
+  }
+  if (!tabCtx.matches.length) { tabCtx.last = ""; return; }
+  const pick = tabCtx.matches[tabCtx.idx % tabCtx.matches.length];
+  tabCtx.idx++;
+  tabCtx.last = pick;
+  input.value = head + pick + " ";
+}
 $("console-cmd").addEventListener("keydown", (e) => {
+  if (e.key === "Tab") { e.preventDefault(); tabComplete($("console-cmd")); return; }
+  if (e.key !== "Tab") { tabCtx.head = null; tabCtx.last = ""; }
   if (e.key === "Enter") { sendCmd($("console-cmd").value.trim()); $("console-cmd").value = ""; }
 });
+$("console-cmd").addEventListener("input", () => { tabCtx.head = null; tabCtx.last = ""; });
 document.querySelectorAll("[data-cmd]").forEach((b) =>
   b.addEventListener("click", () => sendCmd(b.dataset.cmd)));
 

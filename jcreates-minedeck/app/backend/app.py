@@ -152,6 +152,10 @@ async def ws_endpoint(websocket: WebSocket):
         await websocket.close(code=4401)
         return
     await websocket.accept()
+    if tailer.loop is None:
+        # the tailer thread needs the running loop to push lines to
+        # connected clients; without this the console only shows backlog
+        tailer.attach_loop(asyncio.get_running_loop())
     q = tailer.subscribe()
     pump = None
     try:
