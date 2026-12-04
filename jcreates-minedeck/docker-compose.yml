@@ -5,7 +5,7 @@ services:
   # PROXY_AUTH_ADD is false because the dashboard has its own login.
   app_proxy:
     environment:
-      APP_HOST: minedeck_minedeck_1
+      APP_HOST: jcreates-minedeck_minedeck_1
       APP_PORT: 8000
       PROXY_AUTH_ADD: "false"
 
